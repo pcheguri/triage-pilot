@@ -1,8 +1,5 @@
 # Synthetic App + Splunk Logs for Multi-Agent Root-Cause Analysis
 
-Independent prototype for SMARTCOMP 2027 — Main Research Track.
-No real customer data, no internal systems, no Wells Fargo data.
-
 Idea: an agent monitors Splunk logs for errors, checks git to find
 why the error is occurring, and notifies the developer with the error
 and analysis details.
