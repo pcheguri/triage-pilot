@@ -1,0 +1,13 @@
+{
+  "clusters": 8,
+  "error_lines": 96,
+  "duplicates_suppressed": 88,
+  "warn_lines_ignored": 8,
+  "info_lines_ignored": 40,
+  "top1_correct_commit_attribution": "8/8",
+  "top1_accuracy": 1.0,
+  "false_positive_notifications": 0,
+  "hallucinated_commits_or_developers": 0,
+  "runtime_ms": 1012.6,
+  "note": "Top-1 is scored against ground_truth.json after the fact. The agent never read scenario_id or ground_truth.json while triaging."
+}

@@ -1,0 +1,90 @@
+{
+  "F01": {
+    "error_signature": "KeyError: 'customer_id'",
+    "service": "order-service",
+    "file": "app/order_service.py",
+    "function": "create_order",
+    "line": 10,
+    "suspect_commit": "b036f2fdf5efed2978a23ce14185d1d8c1ee4229",
+    "developer": "Priya Sharma",
+    "deploy_time": "2026-12-02T11:00:00+00:00",
+    "summary": "create_order assumes customer_id is always present; orders from the new guest-checkout flow have no customer_id."
+  },
+  "F02": {
+    "error_signature": "PaymentGatewayTimeout: 30000ms",
+    "service": "payment-service",
+    "file": "app/payment_service.py",
+    "function": "charge_card",
+    "line": 16,
+    "suspect_commit": "8c85d003a46d445078c8012ad26bf5812dff05ec",
+    "developer": "Arjun Mehta",
+    "deploy_time": "2026-12-03T13:00:00+00:00",
+    "summary": "charge_card uses a 30s gateway timeout with no retry; gateway slowness after the 2026-12-08 deploy turns into failed charges."
+  },
+  "F03": {
+    "error_signature": "ValueError: negative stock for SKU-1042",
+    "service": "inventory-service",
+    "file": "app/inventory_service.py",
+    "function": "reserve_stock",
+    "line": 13,
+    "suspect_commit": "d9a7763ce9ae03dfde7c605927b9d9e23a7e22fb",
+    "developer": "Sara Kim",
+    "deploy_time": "2026-12-04T15:00:00+00:00",
+    "summary": "reserve_stock decrements without a floor check; concurrent reservations drive stock negative."
+  },
+  "F04": {
+    "error_signature": "KeyError: 'fx_rate_EUR'",
+    "service": "order-service",
+    "file": "app/order_service.py",
+    "function": "price_order",
+    "line": 17,
+    "suspect_commit": "0fe5f68aef38dcf413bb4f69594028f8d09aefb4",
+    "developer": "Priya Sharma",
+    "deploy_time": "2026-12-05T17:00:00+00:00",
+    "summary": "price_order looks up fx_rate_EUR, but the rates feed stopped publishing EUR after a schema change."
+  },
+  "F05": {
+    "error_signature": "DuplicateOrderError: idempotency-key already used",
+    "service": "order-service",
+    "file": "app/order_service.py",
+    "function": "create_order",
+    "line": 12,
+    "suspect_commit": "cb1028054640c347162a12dca4dcf52127d27e62",
+    "developer": "Diego Alvarez",
+    "deploy_time": "2026-12-06T19:00:00+00:00",
+    "summary": "Idempotency key is logged but never checked, so client retries create duplicate orders."
+  },
+  "F06": {
+    "error_signature": "AuthError: token expired (401)",
+    "service": "payment-service",
+    "file": "app/payment_service.py",
+    "function": "charge_card",
+    "line": 13,
+    "suspect_commit": "27bddd5a6fc088085884c1dddda54d7607d63aae",
+    "developer": "Arjun Mehta",
+    "deploy_time": "2026-12-07T21:00:00+00:00",
+    "summary": "Auth token is cached forever and never refreshed; after expiry every charge returns 401."
+  },
+  "F07": {
+    "error_signature": "DBPoolExhausted: no connection available",
+    "service": "inventory-service",
+    "file": "app/inventory_service.py",
+    "function": "reserve_stock",
+    "line": 14,
+    "suspect_commit": "e2a68834226cb87340876b249853e95f694143c1",
+    "developer": "Sara Kim",
+    "deploy_time": "2026-12-08T23:00:00+00:00",
+    "summary": "Connections are opened per request and never returned to the pool; under load the pool exhausts."
+  },
+  "F08": {
+    "error_signature": "KeyError: 'shipping_address'",
+    "service": "order-service",
+    "file": "app/order_service.py",
+    "function": "create_order",
+    "line": 11,
+    "suspect_commit": "18bd8c1d98c54daa7051e402ba4a435a027f022b",
+    "developer": "Diego Alvarez",
+    "deploy_time": "2026-12-10T01:00:00+00:00",
+    "summary": "shipping_address became optional in the API schema, but create_order still requires it."
+  }
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "F01",
+    "error_signature": "KeyError: 'customer_id'",
+    "service": "order-service",
+    "file": "app/order_service.py",
+    "function": "create_order",
+    "developer": "Priya Sharma",
+    "summary": "create_order assumes customer_id is always present; orders from the new guest-checkout flow have no customer_id.",
+    "stack": "Traceback (most recent call last):\n  File \"app/order_service.py\", line 10, in create_order\n    customer = payload['customer_id']\nKeyError: 'customer_id'"
+  },
+  {
+    "id": "F02",
+    "error_signature": "PaymentGatewayTimeout: 30000ms",
+    "service": "payment-service",
+    "file": "app/payment_service.py",
+    "function": "charge_card",
+    "developer": "Arjun Mehta",
+    "summary": "charge_card uses a 30s gateway timeout with no retry; gateway slowness after the 2026-12-08 deploy turns into failed charges.",
+    "stack": "Traceback (most recent call last):\n  File \"app/payment_service.py\", line 16, in charge_card\n    raise PaymentGatewayTimeout('30000ms')\nPaymentGatewayTimeout: 30000ms"
+  },
+  {
+    "id": "F03",
+    "error_signature": "ValueError: negative stock for SKU-1042",
+    "service": "inventory-service",
+    "file": "app/inventory_service.py",
+    "function": "reserve_stock",
+    "developer": "Sara Kim",
+    "summary": "reserve_stock decrements without a floor check; concurrent reservations drive stock negative.",
+    "stack": "Traceback (most recent call last):\n  File \"app/inventory_service.py\", line 13, in reserve_stock\n    raise ValueError('negative stock for SKU-1042')\nValueError: negative stock for SKU-1042"
+  },
+  {
+    "id": "F04",
+    "error_signature": "KeyError: 'fx_rate_EUR'",
+    "service": "order-service",
+    "file": "app/order_service.py",
+    "function": "price_order",
+    "developer": "Priya Sharma",
+    "summary": "price_order looks up fx_rate_EUR, but the rates feed stopped publishing EUR after a schema change.",
+    "stack": "Traceback (most recent call last):\n  File \"app/order_service.py\", line 17, in price_order\n    rate = rates['fx_rate_EUR']\nKeyError: 'fx_rate_EUR'"
+  },
+  {
+    "id": "F05",
+    "error_signature": "DuplicateOrderError: idempotency-key already used",
+    "service": "order-service",
+    "file": "app/order_service.py",
+    "function": "create_order",
+    "developer": "Diego Alvarez",
+    "summary": "Idempotency key is logged but never checked, so client retries create duplicate orders.",
+    "stack": "Traceback (most recent call last):\n  File \"app/order_service.py\", line 12, in create_order\n    raise DuplicateOrderError('idempotency-key already used')\nDuplicateOrderError: idempotency-key already used"
+  },
+  {
+    "id": "F06",
+    "error_signature": "AuthError: token expired (401)",
+    "service": "payment-service",
+    "file": "app/payment_service.py",
+    "function": "charge_card",
+    "developer": "Arjun Mehta",
+    "summary": "Auth token is cached forever and never refreshed; after expiry every charge returns 401.",
+    "stack": "Traceback (most recent call last):\n  File \"app/payment_service.py\", line 13, in charge_card\n    raise AuthError('token expired (401)')\nAuthError: token expired (401)"
+  },
+  {
+    "id": "F07",
+    "error_signature": "DBPoolExhausted: no connection available",
+    "service": "inventory-service",
+    "file": "app/inventory_service.py",
+    "function": "reserve_stock",
+    "developer": "Sara Kim",
+    "summary": "Connections are opened per request and never returned to the pool; under load the pool exhausts.",
+    "stack": "Traceback (most recent call last):\n  File \"app/inventory_service.py\", line 14, in reserve_stock\n    raise DBPoolExhausted('no connection available')\nDBPoolExhausted: no connection available"
+  },
+  {
+    "id": "F08",
+    "error_signature": "KeyError: 'shipping_address'",
+    "service": "order-service",
+    "file": "app/order_service.py",
+    "function": "create_order",
+    "developer": "Diego Alvarez",
+    "summary": "shipping_address became optional in the API schema, but create_order still requires it.",
+    "stack": "Traceback (most recent call last):\n  File \"app/order_service.py\", line 11, in create_order\n    address = payload['shipping_address']\nKeyError: 'shipping_address'"
+  }
+]
